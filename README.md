@@ -2,12 +2,12 @@
 
 # Get Next Line
 
-## Description (Açıklama)
+## Description
 **Get Next Line**, bir dosya tanımlayıcısından (`fd` - file descriptor) her çağrıldığında tek bir satır okuyup döndüren bir C fonksiyonu (`char *get_next_line(int fd)`) yazmayı amaçlayan bir 42 projesidir. Döndürülen satır, dosya sonuna (EOF) ulaşılıp dosyanın `\n` ile bitmediği durumlar hariç, sonundaki `\n` (yeni satır) karakterini de içerir.
 
 Bu proje sayesinde C dilinde dosya tanımlayıcılarının ve `read()` sistem çağrısının nasıl çalıştığını, bellek sızıntısı (memory leak) olmadan dinamik bellek yönetimini (`malloc` ve `free`) ve **statik değişkenler (`static variables`)** kullanarak fonksiyon çağrıları arasında veri saklamayı öğreniriz.
 
-## Seçilen Algoritma ve Gerekçesi
+## Algorithm Explanation and Justification (Seçilen Algoritma ve Gerekçesi)
 `read()` sistem çağrısı "satır" kavramını bilmez; her çağrıldığında dosyadan sabit olarak `BUFFER_SIZE` bayt kadar veri okur. Bu nedenle tek bir `read()` çağrısı:
 - `BUFFER_SIZE` küçükse bir satırı tamamlamaya yetmeyebilir,
 - `BUFFER_SIZE` büyükse mevcut satırı okuyup bir sonraki satırın karakterlerini de içine alabilir.
@@ -23,10 +23,10 @@ Her çağrıda mümkün olduğunca az okuma yapmak ve fazladan okunan karakterle
    - `stash` içindeki ilk `\n` veya `\0` karakterine kadar olan uzunluk hesaplanır, tam o boyutta yeni bir bellek (`line`) ayrılır ve satır (`\n` varsa dahil edilerek) buraya kopyalanır.
 
 3. **Kalan Veriyi Güncelleme (`ft_update_stash`):**
-   - `stash` içinde `\n` karakterinin konumu bulunur. Eğer `\n` yoksa (dosya sonuna gelindiyse), `stash` tamamen `free` edilir ve `NULL` döndürülür.
+   - `stash` içinde `\n` karakterinin konumu bulunur. Eğer `\n` yoksa (dosya sonuna gelindiyse) veya `\n` sonrasında başka karakter kalmadıysa, `stash` tamamen `free` edilir ve `NULL` döndürülür.
    - Eğer `\n` sonrasında bir sonraki satıra ait karakterler varsa, sadece bu artan karakterler için `new_stash` ayrılır, karakterler kopyalanır, eski `stash` `free` edilir ve `new_stash` döndürülür. Böylece bir sonraki `get_next_line()` çağrısı kaldığı yerden devam eder.
 
-## Instructions (Kurulum ve Kullanım)
+## Instructions
 
 ### Derleme (Compilation)
 Kaynak dosyaları kendi test `main.c` dosyanızla birlikte `-D BUFFER_SIZE=n` bayrağını kullanarak derleyebilirsiniz:
@@ -46,7 +46,7 @@ cc -Wall -Wextra -Werror get_next_line.c get_next_line_utils.c main.c -o gnl
 ./gnl
 ```
 
-## Resources (Kaynaklar)
+## Resources
 - Linux Manual Pages: `man 2 read`, `man 3 malloc`, `man 3 free`
 - C `static` değişkenler ve bellek yönetimi dokümantasyonu (cppreference)
 - **Yapay Zeka (AI) Kullanımı:** AI, proje subject kurallarının analizi, `static` değişken ve bellek yönetimi (memory leak / edge-case) mantığının anlaşılması ve Norminette kurallarının kontrolü aşamalarında çalışma rehberi olarak kullanılmıştır.

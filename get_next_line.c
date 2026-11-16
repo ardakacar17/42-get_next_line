@@ -12,18 +12,18 @@
 
 #include "get_next_line.h"
 
-static char	*ft_read_to_stash(int fd, char *stash)
+static char	*ft_read_to_stash(int fd, char *stash, size_t bsize)
 {
 	char	*buffer;
 	ssize_t	bytes_read;
 
-	buffer = malloc(sizeof(char) * ((size_t)BUFFER_SIZE + 1));
+	buffer = malloc(sizeof(char) * (bsize + 1));
 	if (!buffer)
 		return (ft_free_gnl(stash, NULL));
 	bytes_read = 1;
 	while (!ft_strchr_gnl(stash, '\n') && bytes_read > 0)
 	{
-		bytes_read = read(fd, buffer, BUFFER_SIZE);
+		bytes_read = read(fd, buffer, bsize);
 		if (bytes_read == -1)
 			return (ft_free_gnl(stash, buffer));
 		if (bytes_read == 0)
@@ -40,7 +40,7 @@ static char	*ft_read_to_stash(int fd, char *stash)
 static char	*ft_extract_line(char *stash)
 {
 	char	*line;
-	int		i;
+	size_t	i;
 
 	if (!stash || stash[0] == '\0')
 		return (NULL);
@@ -67,23 +67,17 @@ static char	*ft_extract_line(char *stash)
 static char	*ft_update_stash(char *stash)
 {
 	char	*new_stash;
-	int		i;
-	int		j;
+	size_t	i;
+	size_t	j;
 
 	i = 0;
 	while (stash[i] != '\0' && stash[i] != '\n')
 		i++;
 	if (!stash[i] || !stash[i + 1])
-	{
-		free(stash);
-		return (NULL);
-	}
-	new_stash = malloc(sizeof(char) * (ft_strlen_gnl(stash) - i + 1));
+		return (ft_free_gnl(stash, NULL));
+	new_stash = malloc(sizeof(char) * (ft_strlen_gnl(stash) - i));
 	if (!new_stash)
-	{
-		free(stash);
-		return (NULL);
-	}
+		return (ft_free_gnl(stash, NULL));
 	i++;
 	j = 0;
 	while (stash[i] != '\0')
@@ -97,19 +91,22 @@ char	*get_next_line(int fd)
 {
 	static char	*stash;
 	char		*line;
+	int			has_rest;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	stash = ft_read_to_stash(fd, stash);
+	stash = ft_read_to_stash(fd, stash, (size_t)BUFFER_SIZE);
 	if (!stash)
 		return (NULL);
 	line = ft_extract_line(stash);
 	if (!line)
 	{
-		free(stash);
-		stash = NULL;
+		stash = ft_free_gnl(stash, NULL);
 		return (NULL);
 	}
+	has_rest = (stash[ft_strlen_gnl(line)] != '\0');
 	stash = ft_update_stash(stash);
+	if (has_rest && !stash)
+		return (ft_free_gnl(line, NULL));
 	return (line);
 }
